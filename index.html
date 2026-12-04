@@ -121,5 +121,58 @@
     © 2026 THE BEST VPN — Tous droits réservés.
   </footer>
 
+<section style="padding:30px 15px;background:#08152b;">
+  <h2>Créer un compte ou se connecter</h2>
+
+  <input id="email" type="email"
+    placeholder="Votre adresse email"
+    style="padding:12px;width:90%;margin:10px;">
+
+  <input id="password" type="password"
+    placeholder="Votre mot de passe"
+    style="padding:12px;width:90%;margin:10px;">
+
+  <button onclick="signup()">Créer un compte</button>
+  <button onclick="login()">Se connecter</button>
+
+  <p id="message"></p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const client = supabase.createClient(
+  "https://prknvalrmxgtufsbrblc.supabase.co",
+  "sb_publishable_FpH5oet-dD3nOFnYCvnKAw_swdUAj2g"
+);
+
+async function signup() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await client.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: "https://safaribahati394-spec.github.io/the-best-vpn/"
+    }
+  });
+
+  document.getElementById("message").textContent =
+    error ? error.message : "Vérifiez votre email pour confirmer votre compte.";
+}
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  document.getElementById("message").textContent =
+    error ? error.message : "Connexion réussie !";
+}
+</script>
 </body>
 </html>
