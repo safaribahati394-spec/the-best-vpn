@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE BEST VPN - Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif}
+header{background:#101b30;padding:22px 16px;border-bottom:1px solid #243b60}
+h1{margin:0;color:#38a5ff;font-size:23px}
+header p{margin:7px 0 0;color:#a9bad3}
+main{padding:16px;max-width:850px;margin:auto}
+.card{background:#111d32;border:1px solid #263c5c;border-radius:13px;padding:16px;margin-bottom:15px}
+h2{font-size:18px;margin:0 0 14px;color:#48aaff}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 12px;background:#081323;border:1px solid #344c6c;border-radius:8px;color:white;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;color:#c1d0e4}
+button{background:#087fe5;color:white;border:0;border-radius:8px;padding:12px 15px;font-weight:bold;margin:4px 2px;cursor:pointer}
+button.red{background:#bd3448}
+button.gray{background:#34445c}
+.item{padding:12px 0;border-bottom:1px solid #293c58;overflow-wrap:anywhere}
+.small{font-size:12px;color:#a9bad3}
+.badge{color:#62dba0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#0b1729;padding:14px;border-radius:9px}
+.stat strong{display:block;font-size:23px;color:#48aaff}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>THE BEST VPN</h1>
+<p>Panneau d'administration</p>
+</header>
+<main>
+<section class="card">
+<h2>Tableau de bord</h2>
+<div class="stats">
+<div class="stat"><strong id="serverCount">0</strong><span>Serveurs</span></div>
+<div class="stat"><strong id="clientCount">0</strong><span>Clients</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Ajouter un serveur VLESS</h2>
+<label>Nom du serveur</label>
+<input id="serverName" placeholder="Exemple : AIRTEL">
+<label>Lien VLESS</label>
+<textarea id="serverLink" placeholder="Coller le lien VLESS ici"></textarea>
+<label>Date indicative d'expiration</label>
+<input id="serverDate" type="date">
+<button onclick="addServer()">Ajouter le serveur</button>
+<div id="servers"></div>
+</section>
+
+<section class="card">
+<h2>Créer un compte client</h2>
+<label>Nom du client</label>
+<input id="clientName" placeholder="Nom du client">
+<label>Serveur</label>
+<select id="clientServer"></select>
+<label>Identifiant du compte</label>
+<input id="clientUser" placeholder="Exemple : CLIENT001">
+<label>Quota en Go</label>
+<input id="clientQuota" type="number" min="1" placeholder="5">
+<label>Date d'expiration</label>
+<input id="clientDate" type="date">
+<button onclick="addClient()">Créer le compte</button>
+<div id="clients"></div>
+</section>
+</main>
+
+<script>
+let servers=JSON.parse(localStorage.getItem("tb_servers")||"[]");
+let clients=JSON.parse(localStorage.getItem("tb_clients")||"[]");
+
+function save(){
+localStorage.setItem("tb_servers",JSON.stringify(servers));
+localStorage.setItem("tb_clients",JSON.stringify(clients));
+render();
+}
+function addServer(){
+let name=document.getElementById("serverName").value.trim();
+let link=document.getElementById("serverLink").value.trim();
+let date=document.getElementById("serverDate").value;
+if(!name||!link.startsWith("vless://")){
+alert("Entre un nom et un lien VLESS valide.");
+return;
+}
+servers.push({id:Date.now(),name,link,date,active:true});
+document.getElementById("serverName").value="";
+document.getElementById("serverLink").value="";
+document.getElementById("serverDate").value="";
+save();
+}
+function addClient(){
+let name=document.getElementById("clientName").value.trim();
+let server=document.getElementById("clientServer").value;
+let user=document.getElementById("clientUser").value.trim();
+let quota=Number(document.getElementById("clientQuota").value);
+let date=document.getElementById("clientDate").value;
+if(!name||!server||!user||!quota||!date){
+alert("Remplis tous les champs.");
+return;
+}
+clients.push({id:Date.now(),name,server,user,quota,date,active:true});
+document.getElementById("clientName").value="";
+document.getElementById("clientUser").value="";
+document.getElementById("clientQuota").value="";
+document.getElementById("clientDate").value="";
+save();
+}
+function toggleServer(id){
+servers=servers.map(s=>s.id===id?{...s,active:!s.active}:s);
+save();
+}
+function toggleClient(id){
+clients=clients.map(c=>c.id===id?{...c,active:!c.active}:c);
+save();
+}
+function shareClient(id){
+let c=clients.find(x=>x.id===id);
+let s=servers.find(x=>x.id==c.server);
+let message="THE BEST VPN\nCompte : "+c.user+"\nServeur : "+(s?s.name:"")+"\nQuota : "+c.quota+" Go\nExpiration : "+c.date+"\nConfiguration : "+(s?s.link:"");
+window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+}
+function render(){
+document.getElementById("serverCount").textContent=servers.length;
+document.getElementById("clientCount").textContent=clients.length;
+document.getElementById("servers").innerHTML=servers.map(s=>`
+<div class="item">
+<strong>${escapeHTML(s.name)}</strong> <span class="badge">${s.active?"Actif":"Désactivé"}</span>
+<div class="small">Expiration indicative : ${escapeHTML(s.date||"Non définie")}</div>
+<button class="${s.active?"red":"gray"}" onclick="toggleServer(${s.id})">${s.active?"Désactiver":"Activer"}</button>
+</div>`).join("");
+document.getElementById("clientServer").innerHTML='<option value="">Choisir un serveur</option>'+servers.map(s=>`<option value="${s.id}">${escapeHTML(s.name)}</option>`).join("");
+document.getElementById("clients").innerHTML=clients.map(c=>`
+<div class="item">
+<strong>${escapeHTML(c.name)}</strong> — ${escapeHTML(c.user)}
+<div class="small">Quota : ${c.quota} Go | Expiration : ${escapeHTML(c.date)}</div>
+<div class="small">${c.active?"Actif dans le panneau":"Désactivé dans le panneau"}</div>
+<button onclick="shareClient(${c.id})">Envoyer par WhatsApp</button>
+<button class="${c.active?"red":"gray"}" onclick="toggleClient(${c.id})">${c.active?"Désactiver":"Activer"}</button>
+</div>`).join("");
+}
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+render();
+</script>
+</body>
+</html>
