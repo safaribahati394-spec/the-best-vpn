@@ -3,312 +3,277 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THE BEST VPN - Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE BEST VPN - Administration</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#070b18;color:white;font-family:Arial,sans-serif}
-h1{text-align:center;color:#35a7ff}
-h2{color:#35a7ff;font-size:19px}
-.panel{max-width:760px;margin:15px auto;padding:17px;background:#111a2e;border:1px solid #263b59;border-radius:12px}
-label{display:block;margin-top:10px;font-size:14px}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 10px;background:#080f20;color:white;border:1px solid #344765;border-radius:7px}
-textarea{min-height:75px;resize:vertical}
-button{padding:11px 13px;margin:5px 3px 5px 0;border:0;border-radius:7px;background:#087bd8;color:white;font-weight:bold}
-.danger{background:#c93648}
-.success{background:#168653}
-.copy{background:#7046c8}
-.item{padding:13px;margin:12px 0;border:1px solid #344765;border-radius:9px;overflow-wrap:anywhere}
-.muted{color:#aab8cc;font-size:13px}
-.stats{display:flex;gap:10px;text-align:center}
-.stat{flex:1;padding:13px;background:#080f20;border-radius:8px}
-.number{font-size:25px;color:#35a7ff}
+body{margin:0;background:#07111f;color:#eaf4ff;font-family:Arial,sans-serif}
+header{background:#0c1c30;padding:20px;border-bottom:1px solid #173b5c}
+h1{margin:0;color:#27c5ff;font-size:23px}
+header p{margin:7px 0 0;color:#9bb4ca}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#0a1728}
+nav button{background:#142b43;color:white;border:1px solid #245071;padding:11px;border-radius:8px}
+main{padding:15px;max-width:900px;margin:auto}
+section{background:#0d1e32;border:1px solid #1d3d5b;border-radius:12px;padding:16px;margin-bottom:15px}
+h2{color:#27c5ff;font-size:19px;margin-top:0}
+input,select{width:100%;padding:12px;margin:6px 0 12px;background:#071525;color:white;border:1px solid #31516e;border-radius:7px}
+button.action{background:#087fbd;color:white;border:0;padding:11px 14px;border-radius:7px;margin:4px;cursor:pointer}
+button.danger{background:#a83245}
+.item{background:#102943;border-radius:9px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+.small{color:#9bb4ca;font-size:13px}
+.bar{height:10px;background:#263c51;border-radius:10px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#20c5ff}
+.hidden{display:none}
+.stat{display:inline-block;background:#102943;padding:14px;border-radius:9px;margin:4px;min-width:100px}
 </style>
 </head>
 <body>
-
+<header>
 <h1>THE BEST VPN</h1>
-<p style="text-align:center">Panneau d'administration</p>
+<p>Panneau d'administration</p>
+</header>
 
-<div class="panel">
+<nav>
+<button onclick="show('dashboard')">Tableau de bord</button>
+<button onclick="show('servers')">Serveurs</button>
+<button onclick="show('clients')">Clients</button>
+<button onclick="show('payload')">Payload</button>
+</nav>
+
+<main>
+<section id="dashboard">
 <h2>Tableau de bord</h2>
-<div class="stats">
-<div class="stat"><div class="number" id="serverCount">0</div>Serveurs</div>
-<div class="stat"><div class="number" id="clientCount">0</div>Clients</div>
-</div>
-</div>
+<div class="stat">Serveurs<br><strong id="serverCount">0</strong></div>
+<div class="stat">Clients<br><strong id="clientCount">0</strong></div>
+<p class="small">Gestion locale de THE BEST VPN.</p>
+</section>
 
-<div class="panel">
+<section id="servers" class="hidden">
 <h2>Ajouter un serveur</h2>
-
 <label>Nom du serveur</label>
-<input id="serverName" placeholder="Exemple : ORANGE">
+<input id="sname" placeholder="Exemple : ORANGE">
 
 <label>Protocole</label>
 <select id="protocol">
-<option value="VLESS">VLESS</option>
-<option value="VMess">VMess</option>
-<option value="Trojan">Trojan</option>
-<option value="Shadowsocks">Shadowsocks</option>
-<option value="WireGuard">WireGuard</option>
-<option value="OpenVPN">OpenVPN</option>
+<option>VLESS</option>
+<option>VMess</option>
+<option>Trojan</option>
+<option>Shadowsocks</option>
+<option>WireGuard</option>
+<option>OpenVPN</option>
 </select>
 
 <label>Adresse du serveur</label>
-<input id="serverAddress" placeholder="Adresse IP ou domaine">
+<input id="address" placeholder="Adresse fournie par ton prestataire">
 
 <label>Port</label>
-<input id="serverPort" type="number" placeholder="Exemple : 443">
+<input id="port" placeholder="443" type="number">
 
-<label>Identifiant ou clé (facultatif)</label>
-<input id="serverCredential" placeholder="Identifiant fourni par ton fournisseur">
+<label>Configuration ou lien fourni par le prestataire</label>
+<input id="config" placeholder="Configuration autorisée">
 
-<label>Lien ou configuration du fournisseur (facultatif)</label>
-<textarea id="serverConfig" placeholder="Coller la configuration fournie"></textarea>
+<label>Proxy (facultatif)</label>
+<input id="proxy" placeholder="Adresse du proxy">
 
-<h2>Paramètres réseau facultatifs</h2>
+<label>Port du proxy</label>
+<input id="proxyPort" placeholder="Port du proxy">
 
-<label>Proxy — adresse</label>
-<input id="proxyAddress" placeholder="Adresse du proxy autorisé">
+<label>SNI / Host (facultatif)</label>
+<input id="sni" placeholder="Nom d'hôte">
 
-<label>Proxy — port</label>
-<input id="proxyPort" type="number" placeholder="Port du proxy">
+<label>Payload (facultatif)</label>
+<input id="payload" placeholder="Configuration autorisée par le fournisseur">
 
-<label>Payload (configuration autorisée)</label>
-<textarea id="payload" placeholder="Configuration fournie par ton fournisseur"></textarea>
+<label>Date indicative d'expiration</label>
+<input id="sexpiry" type="date">
 
-<label>SNI / Host</label>
-<input id="serverSni" placeholder="Nom d'hôte fourni">
-
-<label>Transport</label>
-<select id="transport">
-<option value="TCP">TCP</option>
-<option value="WebSocket">WebSocket</option>
-<option value="gRPC">gRPC</option>
-<option value="HTTP/2">HTTP/2</option>
-<option value="QUIC">QUIC</option>
-<option value="Autre">Autre</option>
-</select>
-
-<label>Date indicative d'expiration (facultative)</label>
-<input id="serverExpiry" type="date">
-
-<button onclick="addServer()">Ajouter le serveur</button>
+<button class="action" onclick="addServer()">Ajouter le serveur</button>
+<h2>Mes serveurs</h2>
 <div id="serverList"></div>
-</div>
+</section>
 
-<div class="panel">
+<section id="clients" class="hidden">
 <h2>Créer un compte client</h2>
 
 <label>Nom du client</label>
-<input id="clientName" placeholder="Nom du client">
-
-<label>Serveur</label>
-<select id="clientServer">
-<option value="">Choisir un serveur</option>
-</select>
+<input id="cname" placeholder="Exemple : IBRA BEST 1">
 
 <label>Mot de passe</label>
-<input id="clientPassword" placeholder="Exemple : Orange 0001">
+<input id="password" placeholder="Mot de passe du compte">
+
+<label>Serveur</label>
+<select id="serverSelect"></select>
 
 <label>Quota en Go (facultatif)</label>
-<input id="clientQuota" type="number" min="1" placeholder="Exemple : 15">
+<input id="quota" type="number" min="0" placeholder="Exemple : 15">
 
-<label>Date d'expiration (facultative)</label>
-<input id="clientExpiry" type="date">
+<label>Expiration du compte</label>
+<input id="cexpiry" type="date">
 
-<button onclick="addClient()">Créer le compte</button>
+<button class="action" onclick="addClient()">Créer le compte</button>
+
+<h2>Liste des clients</h2>
 <div id="clientList"></div>
-</div>
+</section>
+
+<section id="payload" class="hidden">
+<h2>Configuration Payload</h2>
+<p class="small">Cette section permet d'enregistrer une configuration fournie et autorisée par ton prestataire. Un Payload seul ne crée pas un serveur VPN.</p>
+<label>Nom de la configuration</label>
+<input id="pname" placeholder="Exemple : Configuration 1">
+<label>Payload</label>
+<input id="pvalue" placeholder="Coller la configuration autorisée">
+<button class="action" onclick="savePayload()">Enregistrer</button>
+<div id="payloadList"></div>
+</section>
+</main>
 
 <script>
 let servers=JSON.parse(localStorage.getItem("tb_servers")||"[]");
 let clients=JSON.parse(localStorage.getItem("tb_clients")||"[]");
+let payloads=JSON.parse(localStorage.getItem("tb_payloads")||"[]");
 
-function saveData(){
+function save(){
 localStorage.setItem("tb_servers",JSON.stringify(servers));
 localStorage.setItem("tb_clients",JSON.stringify(clients));
+localStorage.setItem("tb_payloads",JSON.stringify(payloads));
 render();
 }
 
-function safe(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[c]);
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
 }
 
 function addServer(){
-const name=document.getElementById("serverName").value.trim();
-const protocol=document.getElementById("protocol").value;
-const address=document.getElementById("serverAddress").value.trim();
-const port=document.getElementById("serverPort").value.trim();
-const credential=document.getElementById("serverCredential").value.trim();
-const config=document.getElementById("serverConfig").value.trim();
-const proxyAddress=document.getElementById("proxyAddress").value.trim();
-const proxyPort=document.getElementById("proxyPort").value.trim();
-const payload=document.getElementById("payload").value.trim();
-const sni=document.getElementById("serverSni").value.trim();
-const transport=document.getElementById("transport").value;
-const expiry=document.getElementById("serverExpiry").value;
-
-if(!name){
-alert("Entre le nom du serveur.");
-return;
+let name=document.getElementById("sname").value.trim();
+let address=document.getElementById("address").value.trim();
+if(!name){alert("Entre le nom du serveur.");return;}
+if(!address && !document.getElementById("config").value.trim()){
+alert("Entre une adresse ou une configuration fournie par ton prestataire.");return;
 }
-if(!address&&!config){
-alert("Entre une adresse ou une configuration fournie par ton fournisseur.");
-return;
-}
-
 servers.push({
-id:Date.now().toString(),
-name,protocol,address,port,credential,config,
-proxyAddress,proxyPort,payload,sni,transport,expiry,
+id:Date.now(),
+name,
+protocol:document.getElementById("protocol").value,
+address,
+port:document.getElementById("port").value,
+config:document.getElementById("config").value,
+proxy:document.getElementById("proxy").value,
+proxyPort:document.getElementById("proxyPort").value,
+sni:document.getElementById("sni").value,
+payload:document.getElementById("payload").value,
+expiry:document.getElementById("sexpiry").value,
 active:true
 });
-
-["serverName","serverAddress","serverPort","serverCredential","serverConfig","proxyAddress","proxyPort","payload","serverSni","serverExpiry"].forEach(id=>document.getElementById(id).value="");
-saveData();
+save();
+alert("Serveur enregistré dans ce navigateur.");
 }
 
 function addClient(){
-const name=document.getElementById("clientName").value.trim();
-const serverId=document.getElementById("clientServer").value;
-const password=document.getElementById("clientPassword").value.trim();
-const quota=document.getElementById("clientQuota").value;
-const expiry=document.getElementById("clientExpiry").value;
-
-if(!name||!serverId||!password){
-alert("Remplis le nom, le serveur et le mot de passe.");
-return;
-}
-const server=servers.find(s=>s.id===serverId);
-if(!server||!server.active){
-alert("Choisis un serveur actif.");
-return;
-}
-
+let name=document.getElementById("cname").value.trim();
+let password=document.getElementById("password").value.trim();
+if(!name||!password){alert("Entre le nom et le mot de passe.");return;}
 clients.push({
-id:Date.now().toString(),
-name,serverId,password,quota,expiry,active:true
+id:Date.now(),
+name,
+password,
+server:document.getElementById("serverSelect").value,
+quota:document.getElementById("quota").value,
+expiry:document.getElementById("cexpiry").value,
+used:0,
+active:true
 });
-
-["clientName","clientPassword","clientQuota","clientExpiry"].forEach(id=>document.getElementById(id).value="");
-document.getElementById("clientServer").value="";
-saveData();
+save();
+alert("Compte client enregistré.");
 }
 
 function toggleServer(id){
-const s=servers.find(x=>x.id===id);
-if(!s)return;
-s.active=!s.active;
-saveData();
+let s=servers.find(x=>x.id===id);
+if(s){s.active=!s.active;save();}
 }
-
-function toggleClient(id){
-const c=clients.find(x=>x.id===id);
-if(!c)return;
-c.active=!c.active;
-saveData();
-}
-
 function deleteServer(id){
-const s=servers.find(x=>x.id===id);
-if(!s)return;
-const count=clients.filter(c=>c.serverId===id).length;
-if(!confirm("Supprimer ce serveur et ses "+count+" compte(s) client du panneau ?"))return;
-servers=servers.filter(x=>x.id!==id);
-clients=clients.filter(c=>c.serverId!==id);
-saveData();
+if(confirm("Supprimer ce serveur de la liste ?")){
+servers=servers.filter(x=>x.id!==id);save();
 }
-
+}
+function toggleClient(id){
+let c=clients.find(x=>x.id===id);
+if(c){c.active=!c.active;save();}
+}
 function deleteClient(id){
-const c=clients.find(x=>x.id===id);
+if(confirm("Supprimer ce client de la liste ?")){
+clients=clients.filter(x=>x.id!==id);save();
+}
+}
+function copyClient(id){
+let c=clients.find(x=>x.id===id);
 if(!c)return;
-if(!confirm("Supprimer le compte de "+c.name+" ?"))return;
-clients=clients.filter(x=>x.id!==id);
-saveData();
+let server=servers.find(s=>s.id==c.server);
+let message="THE BEST VPN\nInformations du compte\n\nCompte : "+c.name+
+"\nMot de passe : "+c.password+
+(c.quota?"\nQuota : "+c.quota+" Go":"")+
+(c.expiry?"\nExpiration : "+c.expiry:"")+
+"\nServeur : "+(server?server.name:"Non attribué")+
+"\nStatut : "+(c.active?"Actif":"Désactivé");
+navigator.clipboard.writeText(message).then(
+()=>alert("Informations copiées !"),
+()=>alert("Copie non disponible sur ce navigateur.")
+);
 }
 
-async function copyClient(id){
-const c=clients.find(x=>x.id===id);
-if(!c)return;
-const s=servers.find(x=>x.id===c.serverId);
-let message="THE BEST VPN\nInformations du compte\n\n";
-message+="Compte : "+c.name+"\n";
-message+="Mot de passe : "+c.password+"\n";
-if(c.quota)message+="Quota : "+c.quota+" Go\n";
-if(c.expiry)message+="Expiration : "+c.expiry.split("-").reverse().join("/")+"\n";
-message+="Statut : "+(c.active&&s?.active?"Actif":"Désactivé");
-
-try{
-if(navigator.clipboard&&window.isSecureContext){
-await navigator.clipboard.writeText(message);
-}else{
-const area=document.createElement("textarea");
-area.value=message;
-document.body.appendChild(area);
-area.select();
-const ok=document.execCommand("copy");
-area.remove();
-if(!ok)throw new Error("Copie impossible");
-}
-alert("Informations copiées ! Tu peux les coller dans WhatsApp.");
-}catch(e){
-alert("La copie automatique a échoué. Essaie depuis Chrome en HTTPS.");
-}
+function savePayload(){
+let name=document.getElementById("pname").value.trim();
+let value=document.getElementById("pvalue").value.trim();
+if(!name||!value){alert("Remplis les deux champs.");return;}
+payloads.push({name,value});
+save();
+alert("Configuration enregistrée localement.");
 }
 
 function render(){
 document.getElementById("serverCount").textContent=servers.length;
 document.getElementById("clientCount").textContent=clients.length;
 
-const select=document.getElementById("clientServer");
-const previous=select.value;
-select.innerHTML='<option value="">Choisir un serveur</option>';
-servers.forEach(s=>{
-if(s.active){
-const option=document.createElement("option");
-option.value=s.id;
-option.textContent=s.name+" ("+(s.protocol||"VLESS")+")";
-select.appendChild(option);
-}
-});
-if(servers.some(s=>s.id===previous&&s.active))select.value=previous;
-
 document.getElementById("serverList").innerHTML=servers.map(s=>`
 <div class="item">
-<strong>${safe(s.name)} — ${s.active?"Actif":"Désactivé"}</strong>
-<p>Protocole : ${safe(s.protocol||"VLESS")}</p>
-<p>Adresse : ${safe(s.address||"Configuration enregistrée")}</p>
-<p>Port : ${safe(s.port||"Non indiqué")}</p>
-<p>Transport : ${safe(s.transport||"Non indiqué")}</p>
-${s.proxyAddress?`<p>Proxy : ${safe(s.proxyAddress)} ${safe(s.proxyPort||"")}</p>`:""}
-${s.sni?`<p>SNI / Host : ${safe(s.sni)}</p>`:""}
-${s.expiry?`<p class="muted">Expiration indicative : ${safe(s.expiry)}</p>`:""}
-<button class="success" onclick="toggleServer('${s.id}')">${s.active?"Désactiver":"Activer"}</button>
-<button class="danger" onclick="deleteServer('${s.id}')">Supprimer</button>
-</div>
-`).join("");
+<strong>${escapeHTML(s.name)}</strong> — ${escapeHTML(s.protocol)}
+<p class="small">${s.active?"Actif":"Désactivé"} | ${escapeHTML(s.address||"Configuration enregistrée")}</p>
+<p class="small">Expiration indicative : ${escapeHTML(s.expiry||"Non définie")}</p>
+<button class="action" onclick="toggleServer(${s.id})">${s.active?"Désactiver":"Activer"}</button>
+<button class="action danger" onclick="deleteServer(${s.id})">Supprimer</button>
+</div>`).join("");
+
+document.getElementById("serverSelect").innerHTML=
+'<option value="">Choisir un serveur</option>'+
+servers.map(s=>`<option value="${s.id}">${escapeHTML(s.name)}</option>`).join("");
 
 document.getElementById("clientList").innerHTML=clients.map(c=>{
-const s=servers.find(x=>x.id===c.serverId);
-return `
-<div class="item">
-<strong>${safe(c.name)}</strong>
-<p>Compte : ${safe(c.name)}</p>
-<p>Mot de passe : ${safe(c.password)}</p>
-${c.quota?`<p>Quota : ${safe(c.quota)} Go</p>`:""}
-${c.expiry?`<p>Expiration : ${safe(c.expiry.split("-").reverse().join("/"))}</p>`:""}
-<p>Serveur : ${safe(s?s.name:"Serveur supprimé")}</p>
-<p>Statut : ${c.active&&s?.active?"Actif":"Désactivé"}</p>
-<button class="copy" onclick="copyClient('${c.id}')">Copier les informations</button>
-<button class="success" onclick="toggleClient('${c.id}')">${c.active?"Désactiver":"Activer"}</button>
-<button class="danger" onclick="deleteClient('${c.id}')">Supprimer</button>
+let limit=Number(c.quota)||0;
+let percent=limit?Math.min(100,(Number(c.used)/limit)*100):0;
+return `<div class="item">
+<strong>${escapeHTML(c.name)}</strong>
+<p class="small">Serveur : ${escapeHTML((servers.find(s=>s.id==c.server)||{}).name||"Non attribué")}</p>
+<p class="small">Statut : ${c.active?"Actif":"Désactivé"}</p>
+<p class="small">Quota : ${limit?limit+" Go":"Non défini"} | Utilisation : ${c.used} Go</p>
+${limit?`<div class="bar"><div class="fill" style="width:${percent}%"></div></div>`:""}
+<p class="small">Expiration : ${escapeHTML(c.expiry||"Non définie")}</p>
+<button class="action" onclick="copyClient(${c.id})">Copier les informations</button>
+<button class="action" onclick="toggleClient(${c.id})">${c.active?"Désactiver":"Activer"}</button>
+<button class="action danger" onclick="deleteClient(${c.id})">Supprimer</button>
 </div>`;
 }).join("");
+
+document.getElementById("payloadList").innerHTML=payloads.map(p=>`
+<div class="item"><strong>${escapeHTML(p.name)}</strong>
+<p class="small">Configuration enregistrée</p></div>`).join("");
 }
 
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
 render();
 </script>
 </body>
