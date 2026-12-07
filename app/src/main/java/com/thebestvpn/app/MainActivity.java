@@ -6,17 +6,15 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
-import android.view.View;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Button;
 import android.widget.EditText;
 
 public class MainActivity extends Activity {
 
     int navy = Color.rgb(7, 18, 42);
     int cyan = Color.rgb(0, 210, 220);
-    LinearLayout root;
 
     TextView text(String value, int size, int color) {
         TextView t = new TextView(this);
@@ -42,7 +40,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        root = new LinearLayout(this);
+        LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(24, 30, 24, 24);
@@ -56,8 +54,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         root.addView(text(
-            "YOUR SECURITY, OUR PRIORITY",
-            13, cyan
+            "YOUR SECURITY, OUR PRIORITY", 13, cyan
         ));
 
         EditText email = new EditText(this);
@@ -79,28 +76,15 @@ public class MainActivity extends Activity {
         root.addView(login);
 
         root.addView(text("TABLEAU DE BORD CLIENT", 20, cyan));
-
-        root.addView(text(
-            "Serveur : En attente de configuration",
-            15, Color.WHITE
-        ));
-
-        root.addView(text(
-            "Forfait : À configurer",
-            15, Color.WHITE
-        ));
-
-        root.addView(text(
-            "Expiration : À configurer",
-            15, Color.WHITE
-        ));
+        root.addView(text("Serveur : En attente", 15, Color.WHITE));
+        root.addView(text("Forfait : À configurer", 15, Color.WHITE));
+        root.addView(text("Expiration : À configurer", 15, Color.WHITE));
 
         Button connect = button("SE CONNECTER AU VPN");
         root.addView(connect);
 
         TextView status = text(
-            "Service VPN non configuré",
-            14, Color.YELLOW
+            "Service VPN non configuré", 14, Color.YELLOW
         );
         root.addView(status);
 
