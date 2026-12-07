@@ -3,10 +3,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:allowBackup="true"
         android:label="THE BEST VPN"
-        android:theme="@android:style/Theme.Material.NoActionBar"
-        android:supportsRtl="true">
+        android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
             android:name="com.thebestvpn.app.MainActivity"
@@ -18,7 +16,6 @@
             </intent-filter>
 
         </activity>
-
     </application>
 
 </manifest>
