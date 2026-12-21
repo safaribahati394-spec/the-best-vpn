@@ -4,194 +4,357 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THE BEST VPN - Administration</title>
+<title>THE BEST VPN - Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#030c20;--panel:#091a36;--blue:#087bff;--cyan:#20c5ff;--text:#edf5ff;--muted:#a8bdd9;--red:#e52d50;--green:#09c987}
+:root{
+ --bg:#030c20;--panel:#091a36;--blue:#087bff;
+ --cyan:#20c5ff;--text:#edf5ff;--muted:#a8bdd9;
+ --green:#09c987;--red:#e52d50;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:18px;background:#020a1b;border-bottom:1px solid #17345b;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{padding:17px 22px;background:#020a1b;border-bottom:1px solid #17345b;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{font-size:40px}
 h1{font-size:23px;color:var(--cyan);margin:0}
+header p{margin:5px 0;color:var(--muted)}
+.layout{display:flex;min-height:80vh}
+aside{width:220px;background:#071633;padding:12px;flex-shrink:0}
+aside button{display:block;width:100%;padding:14px;text-align:left;background:transparent;color:white;border:0;border-radius:9px;margin:4px 0}
+aside button.active,aside button:hover{background:var(--blue)}
+main{padding:20px;flex:1;min-width:0}
+.page{display:none}
+.page.active{display:block}
 h2{font-size:21px}
 h3{font-size:17px}
-.layout{display:flex;min-height:80vh}
-aside{width:210px;background:#071633;padding:12px}
-aside button{width:100%;padding:13px;text-align:left;background:transparent;color:white;border:0;border-radius:8px;margin:4px 0}
-aside button.active,aside button:hover{background:var(--blue)}
-main{padding:18px;flex:1;min-width:0}
-.page{display:none}.page.active{display:block}
-.panel,.card{background:linear-gradient(140deg,#0c2041,#07152e);border:1px solid #19385f;border-radius:13px;padding:17px;margin-bottom:16px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{font-size:26px;font-weight:bold;margin:10px 0}
-label{display:block;color:#c4d9f4;font-size:14px;margin-top:9px}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;background:#06152d;color:white;border:1px solid #31517c;border-radius:8px}
-textarea{min-height:85px}
+.panel,.card{background:linear-gradient(140deg,#0c2041,#07152e);border:1px solid #19385f;border-radius:14px;padding:17px;margin-bottom:17px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{font-size:27px;font-weight:bold;margin:10px 0}
+.stat-label{color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:14px;color:#c4d9f4;margin-top:9px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;background:#06152d;color:white;border:1px solid #31517c;border-radius:8px}
+textarea{min-height:90px;resize:vertical}
 button{cursor:pointer}
 .primary{background:var(--blue);color:white;border:0;padding:11px 15px;border-radius:8px;font-weight:bold}
-.secondary{background:#17436c;color:white;border:0;padding:9px;border-radius:7px}
-.danger{background:var(--red);color:white;border:0;padding:9px;border-radius:7px}
-.success{background:#078b62;color:white;border:0;padding:9px;border-radius:7px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.secondary{background:#17436c;color:white;border:0;padding:9px 11px;border-radius:7px}
+.danger{background:var(--red);color:white;border:0;padding:9px 11px;border-radius:7px}
+.success{background:#078b62;color:white;border:0;padding:9px 11px;border-radius:7px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:left;padding:11px;border-bottom:1px solid #1b3455;font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #1b3455;font-size:13px}
 th{background:#10264a;color:#b9d8ff}
-.notice{background:#102b49;border:1px solid #24517c;border-radius:9px;padding:12px;margin:12px 0;color:#c5dcf8}
-.status{color:#09c987}.off{color:#ff7189}
-#login{max-width:430px;margin:60px auto;padding:20px}
+.status{color:var(--green)}
+.off{color:#ff7189}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
-@media(max-width:650px){.layout{display:block}aside{width:100%;display:flex;overflow:auto}aside button{min-width:max-content;width:auto}.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}main{padding:10px}}
+.notice{padding:12px;background:#102b49;border:1px solid #24517c;border-radius:9px;color:#c5dcf8;margin:12px 0}
+.bar{height:10px;background:#263b5d;border-radius:10px;overflow:hidden;margin-top:8px}
+.fill{height:100%;background:linear-gradient(90deg,#08c98b,#22d2ff)}
+.quota-row{margin:16px 0}
+.small{font-size:12px;color:var(--muted)}
+#login{max-width:430px;margin:55px auto;padding:22px}
+footer{padding:18px;background:#020a1b;color:var(--muted);text-align:center}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .layout{display:block}
+ aside{width:100%;display:flex;overflow-x:auto;padding:8px}
+ aside button{min-width:max-content;width:auto}
+ main{padding:12px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+ .form-grid{grid-template-columns:1fr}
+ header{padding:12px}
+ h1{font-size:19px}
+ .logo{font-size:32px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
- <div>
-  <h1>🛡 THE BEST VPN</h1>
-  <small>Panneau d'administration</small>
+ <div class="brand">
+  <div class="logo">🛡</div>
+  <div>
+   <h1>THE BEST VPN</h1>
+   <p>Panneau d'administration</p>
+  </div>
  </div>
  <button class="danger" id="logoutBtn" onclick="logout()" hidden>Déconnexion</button>
 </header>
 
+<!-- CONNEXION -->
 <section id="login" class="panel">
  <h2>Connexion administrateur</h2>
- <p class="notice">Connecte-toi avec ton compte administrateur Supabase.</p>
- <label>Email</label>
- <input id="email" type="email" placeholder="Ton email">
+ <p class="notice">Connectez-vous avec votre compte Supabase.</p>
+
+ <label>Adresse email</label>
+ <input id="email" type="email" placeholder="Votre email">
+
  <label>Mot de passe</label>
- <input id="password" type="password" placeholder="Mot de passe">
+ <input id="password" type="password" placeholder="Votre mot de passe">
+
  <button class="primary" style="width:100%" onclick="login()">Se connecter</button>
  <p id="loginMessage"></p>
 </section>
 
+<!-- APPLICATION -->
 <div id="app" hidden>
 <div class="layout">
+
 <aside>
  <button class="active" onclick="page('dashboard',this)">🏠 Tableau de bord</button>
  <button onclick="page('servers',this)">🖥 Serveurs</button>
- <button onclick="page('clients',this)">👥 Clients</button>
+ <button onclick="page('clients',this)">👤 Mes clients</button>
+ <button onclick="page('tester',this)">♨ Testeurs</button>
  <button onclick="page('payload',this)">🧰 Payload only</button>
+ <button onclick="page('settings',this)">⚙ Paramètres</button>
+ <button onclick="page('about',this)">ⓘ À propos</button>
 </aside>
 
 <main>
+
+<!-- DASHBOARD -->
 <section id="dashboard" class="page active">
  <h2>Tableau de bord</h2>
+
  <div class="stats">
-  <div class="card">Serveurs actifs<div class="stat" id="serverCount">0</div></div>
-  <div class="card">Clients<div class="stat" id="clientCount">0</div></div>
-  <div class="card">Configurations<div class="stat" id="payloadCount">0</div></div>
+  <div class="card">🖥<div class="stat" id="serverCount">0</div><div class="stat-label">Serveurs actifs</div></div>
+  <div class="card">👥<div class="stat" id="clientCount">0</div><div class="stat-label">Clients</div></div>
+  <div class="card">🗄<div class="stat" id="totalQuota">0 GB</div><div class="stat-label">Quota attribué</div></div>
+  <div class="card">📅<div class="stat" id="mainExpiry">--</div><div class="stat-label">Expiration principale</div></div>
  </div>
+
  <div class="panel">
-  <h3>Serveurs enregistrés</h3>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Nom</th><th>Protocole</th><th>Adresse</th><th>Statut</th></tr></thead>
-   <tbody id="dashboardServers"></tbody>
-  </table></div>
+  <h3>🖥 Gestion des serveurs</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Nom</th><th>Protocole</th><th>Adresse</th><th>Expiration</th><th>Statut</th></tr></thead>
+    <tbody id="dashboardServers"></tbody>
+   </table>
+  </div>
  </div>
+
  <div class="panel">
-  <h3>Clients enregistrés</h3>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Nom</th><th>Quota</th><th>Expiration</th><th>Statut</th></tr></thead>
-   <tbody id="dashboardClients"></tbody>
-  </table></div>
+  <h3>👥 Mes clients</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Nom</th><th>Quota</th><th>Expiration</th><th>Statut</th></tr></thead>
+    <tbody id="dashboardClients"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>📊 Consommation des clients</h3>
+  <div id="quotaDashboard"></div>
  </div>
 </section>
 
+<!-- SERVEURS -->
 <section id="servers" class="page">
  <div class="panel">
-  <h2>Ajouter un serveur</h2>
+  <h2>🖥 Gestion des serveurs</h2>
+
   <div class="form-grid">
-   <div><label>Nom</label><input id="sname" placeholder="ORANGE"></div>
-   <div><label>Protocole</label>
+   <div><label>Nom du serveur</label><input id="sname" placeholder="ORANGE"></div>
+
+   <div>
+    <label>Protocole</label>
     <select id="protocol">
-     <option>VLESS</option><option>VMess</option><option>Trojan</option>
-     <option>Shadowsocks</option><option>WireGuard</option><option>OpenVPN</option>
+     <option>VLESS</option>
+     <option>VMess</option>
+     <option>Trojan</option>
+     <option>Shadowsocks</option>
+     <option>WireGuard</option>
+     <option>OpenVPN</option>
     </select>
    </div>
-   <div><label>Adresse</label><input id="address"></div>
+
+   <div><label>Adresse du serveur</label><input id="address"></div>
    <div><label>Port</label><input id="port" type="number"></div>
    <div><label>Proxy</label><input id="proxy"></div>
    <div><label>Port proxy</label><input id="proxyPort" type="number"></div>
    <div><label>SNI / Host</label><input id="sni"></div>
-   <div><label>Transport</label>
-    <select id="transport"><option>TCP</option><option>WebSocket</option><option>gRPC</option><option>HTTP/2</option><option>QUIC</option></select>
+
+   <div>
+    <label>Transport</label>
+    <select id="transport">
+     <option>TCP</option>
+     <option>WebSocket</option>
+     <option>gRPC</option>
+     <option>HTTP/2</option>
+     <option>QUIC</option>
+    </select>
    </div>
-   <div><label>Expiration</label><input id="sexpiry" type="date"></div>
+
+   <div><label>Expiration indicative</label><input id="sexpiry" type="date"></div>
   </div>
-  <label>Configuration fournisseur</label>
+
+  <label>Configuration du fournisseur</label>
   <textarea id="config"></textarea>
+
   <label>Payload</label>
   <textarea id="spayload"></textarea>
-  <button class="primary" onclick="addServer()">Enregistrer le serveur</button>
+
+  <button class="primary" onclick="addServer()">+ Ajouter le serveur</button>
  </div>
+
  <div class="panel">
   <h3>Liste des serveurs</h3>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Nom</th><th>Protocole</th><th>Adresse</th><th>Statut</th><th>Actions</th></tr></thead>
-   <tbody id="serverList"></tbody>
-  </table></div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Nom</th><th>Protocole</th><th>Proxy</th><th>Expiration</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody id="serverList"></tbody>
+   </table>
+  </div>
  </div>
 </section>
 
+<!-- CLIENTS -->
 <section id="clients" class="page">
  <div class="panel">
-  <h2>Créer un compte client</h2>
+  <h2>👥 Créer un compte client</h2>
+
   <div class="form-grid">
    <div><label>Nom du client</label><input id="cname"></div>
    <div><label>Mot de passe client</label><input id="cpassword" type="password"></div>
    <div><label>Serveur</label><select id="cserver"></select></div>
-   <div><label>Quota en Go (vide = illimité)</label><input id="cquota" type="number" min="0"></div>
-   <div><label>Expiration</label><input id="cexpiry" type="date"></div>
+   <div><label>Quota en Go (vide = illimité)</label><input id="cquota" type="number" min="0" placeholder="15"></div>
+   <div><label>Date d'expiration</label><input id="cexpiry" type="date"></div>
   </div>
-  <button class="primary" onclick="addClient()">Créer le compte</button>
-  <p class="notice">Le mot de passe sera traité par une fonction sécurisée côté serveur.</p>
+
+  <button class="primary" onclick="addClient()">+ Créer le compte</button>
+
+  <div class="notice">
+   La création des comptes utilise une fonction sécurisée côté serveur. Elle doit être installée avant de créer des clients.
+  </div>
  </div>
+
  <div class="panel">
-  <h3>Liste des clients</h3>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Client</th><th>Quota</th><th>Expiration</th><th>Statut</th><th>Actions</th></tr></thead>
-   <tbody id="clientList"></tbody>
-  </table></div>
+  <h3>Liste de tous les clients</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Client</th><th>Quota utilisé</th><th>Expiration</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody id="clientList"></tbody>
+   </table>
+  </div>
  </div>
 </section>
 
+<!-- TESTEUR -->
+<section id="tester" class="page">
+ <div class="panel">
+  <h2>♨ Testeur de serveurs</h2>
+  <label>Choisir un serveur</label>
+  <select id="testSelect"></select>
+  <button class="primary" onclick="testServer()">Tester la connexion</button>
+  <p id="testResult" class="notice">Le test réel nécessite un service de test du fournisseur.</p>
+ </div>
+</section>
+
+<!-- PAYLOAD -->
 <section id="payload" class="page">
  <div class="panel">
-  <h2>Payload only</h2>
-  <label>Nom</label><input id="pname">
-  <label>Payload</label><textarea id="pvalue"></textarea>
+  <h2>🧰 Payload only</h2>
+  <label>Nom de configuration</label>
+  <input id="pname" placeholder="Configuration 1">
+  <label>Payload</label>
+  <textarea id="pvalue"></textarea>
   <button class="primary" onclick="savePayload()">Enregistrer</button>
  </div>
- <div class="panel"><h3>Configurations</h3><div id="payloadList"></div></div>
+
+ <div class="panel">
+  <h3>Configurations enregistrées</h3>
+  <div id="payloadList"></div>
+ </div>
 </section>
+
+<!-- PARAMÈTRES -->
+<section id="settings" class="page">
+ <div class="panel">
+  <h2>⚙ Paramètres</h2>
+  <p>THE BEST VPN — Administration</p>
+  <p class="notice">Les données sont chargées depuis Supabase.</p>
+  <button class="primary" onclick="loadAll()">Actualiser les données</button>
+ </div>
+</section>
+
+<!-- A PROPOS -->
+<section id="about" class="page">
+ <div class="panel">
+  <h2>ⓘ À propos</h2>
+  <h3>THE BEST VPN</h3>
+  <p>Your Security, Our Priority.</p>
+  <p>Plateforme d'administration.</p>
+ </div>
+</section>
+
 </main>
 </div>
 </div>
 
+<footer>
+ 🛡 THE BEST VPN | Sécurisé • Rapide • Fiable
+ <br>© 2026 THE BEST VPN
+</footer>
+
 <script>
 const SUPABASE_URL="https://prknvalrmxgtufsbrblc.supabase.co";
 const SUPABASE_KEY="sb_publishable_FpH5oet-dD3nOFnYCvnKAw_swdUAj2g";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let servers=[],clients=[],payloads=[];
+let servers=[];
+let clients=[];
+let payloads=[];
 
-function val(id){return document.getElementById(id).value.trim()}
-function msg(id,text){document.getElementById(id).textContent=text}
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){
+ return document.getElementById(id).value.trim();
+}
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
 
 async function login(){
- msg("loginMessage","Connexion...");
- const {data,error}=await db.auth.signInWithPassword({
-  email:val("email"),password:val("password")
- });
- if(error){msg("loginMessage","Erreur : "+error.message);return}
- const {data:admin,error:adminError}=await db.from("tb_admins")
-  .select("user_id").eq("user_id",data.user.id).maybeSingle();
- if(adminError||!admin){
-  await db.auth.signOut();
-  msg("loginMessage","Ce compte n'est pas autorisé comme administrateur.");
+ const email=val("email");
+ const password=val("password");
+
+ if(!email||!password){
+  alert("Entre ton email et ton mot de passe.");
   return;
  }
+
+ document.getElementById("loginMessage").textContent="Connexion...";
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email,password
+ });
+
+ if(error){
+  document.getElementById("loginMessage").textContent=error.message;
+  return;
+ }
+
+ const {data:admin,error:adminError}=await db
+  .from("tb_admins")
+  .select("user_id")
+  .eq("user_id",data.user.id)
+  .maybeSingle();
+
+ if(adminError||!admin){
+  await db.auth.signOut();
+  document.getElementById("loginMessage").textContent=
+   "Ce compte n'est pas autorisé comme administrateur.";
+  return;
+ }
+
  await startApp();
 }
 
@@ -210,166 +373,323 @@ async function logout(){
 function page(id,btn){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  document.getElementById(id).classList.add("active");
+
  document.querySelectorAll("aside button").forEach(x=>x.classList.remove("active"));
  if(btn)btn.classList.add("active");
+
  render();
 }
 
 async function loadAll(){
  const [s,c,p]=await Promise.all([
   db.from("tb_servers").select("*").order("created_at",{ascending:false}),
-  db.from("tb_clients").select("id,username,quota_gb,used_bytes,expires_at,is_active,created_at").order("created_at",{ascending:false}),
+
+  db.from("tb_clients")
+   .select("id,username,quota_gb,used_bytes,expires_at,is_active,created_at")
+   .order("created_at",{ascending:false}),
+
   db.from("tb_payloads").select("*").order("created_at",{ascending:false})
  ]);
- if(s.error||c.error||p.error){
-  alert("Erreur de lecture Supabase : "+(s.error||c.error||p.error).message);
+
+ const error=s.error||c.error||p.error;
+
+ if(error){
+  alert("Erreur Supabase : "+error.message);
   return;
  }
+
  servers=s.data||[];
  clients=c.data||[];
  payloads=p.data||[];
+
  render();
 }
 
 async function addServer(){
- const name=val("sname"),address=val("address");
- if(!name){alert("Entre le nom du serveur.");return}
+ const name=val("sname");
+
+ if(!name){
+  alert("Entre le nom du serveur.");
+  return;
+ }
+
  const record={
-  name,protocol:val("protocol"),address:address||null,
+  name,
+  protocol:val("protocol"),
+  address:val("address")||null,
   port:val("port")?Number(val("port")):null,
   proxy_address:val("proxy")||null,
   proxy_port:val("proxyPort")?Number(val("proxyPort")):null,
-  sni:val("sni")||null,transport:val("transport"),
-  config:val("config")||null,payload:val("spayload")||null,
-  expires_at:val("sexpiry")||null,is_active:true
+  sni:val("sni")||null,
+  transport:val("transport"),
+  config:val("config")||null,
+  payload:val("spayload")||null,
+  expires_at:val("sexpiry")||null,
+  is_active:true
  };
+
  const {error}=await db.from("tb_servers").insert(record);
- if(error){alert("Erreur : "+error.message);return}
+
+ if(error){
+  alert("Erreur : "+error.message);
+  return;
+ }
+
  alert("Serveur enregistré dans Supabase.");
- ["sname","address","port","proxy","proxyPort","sni","sexpiry","config","spayload"].forEach(id=>document.getElementById(id).value="");
+
+ [
+  "sname","address","port","proxy","proxyPort",
+  "sni","sexpiry","config","spayload"
+ ].forEach(id=>document.getElementById(id).value="");
+
  await loadAll();
 }
 
 async function toggleServer(id,active){
- const {error}=await db.from("tb_servers").update({is_active:!active}).eq("id",id);
+ const {error}=await db.from("tb_servers")
+  .update({is_active:!active}).eq("id",id);
+
  if(error){alert(error.message);return}
  await loadAll();
 }
 
 async function deleteServer(id){
  if(!confirm("Supprimer ce serveur ?"))return;
+
  const {error}=await db.from("tb_servers").delete().eq("id",id);
+
  if(error){alert(error.message);return}
  await loadAll();
 }
 
 async function addClient(){
- const username=val("cname"),password=val("cpassword");
- if(!username||!password){alert("Entre le nom et le mot de passe.");return}
+ const username=val("cname");
+ const password=val("cpassword");
+
+ if(!username||!password){
+  alert("Entre le nom et le mot de passe.");
+  return;
+ }
+
  const quota=val("cquota");
+
  const {data,error}=await db.functions.invoke("create-client",{
   body:{
-   username,password,
+   username,
+   password,
    quota_gb:quota===""?null:Number(quota),
    expires_at:val("cexpiry")||null,
    server_id:val("cserver")||null
   }
  });
- if(error){alert("Création impossible : "+error.message);return}
- if(data?.error){alert(data.error);return}
+
+ if(error){
+  alert("Fonction indisponible ou erreur : "+error.message);
+  return;
+ }
+
+ if(data?.error){
+  alert(data.error);
+  return;
+ }
+
  alert("Compte client créé.");
- ["cname","cpassword","cquota","cexpiry"].forEach(id=>document.getElementById(id).value="");
+
+ ["cname","cpassword","cquota","cexpiry"].forEach(
+  id=>document.getElementById(id).value=""
+ );
+
  await loadAll();
 }
 
 async function toggleClient(id,active){
- const {error}=await db.from("tb_clients").update({is_active:!active}).eq("id",id);
+ const {error}=await db.from("tb_clients")
+  .update({is_active:!active}).eq("id",id);
+
  if(error){alert(error.message);return}
  await loadAll();
 }
 
 async function deleteClient(id){
  if(!confirm("Supprimer ce client ?"))return;
+
  const {error}=await db.from("tb_clients").delete().eq("id",id);
+
  if(error){alert(error.message);return}
  await loadAll();
 }
 
 async function savePayload(){
- const name=val("pname"),payload=val("pvalue");
- if(!name||!payload){alert("Remplis les deux champs.");return}
- const {error}=await db.from("tb_payloads").insert({name,payload,is_active:true});
+ const name=val("pname");
+ const payload=val("pvalue");
+
+ if(!name||!payload){
+  alert("Remplis les deux champs.");
+  return;
+ }
+
+ const {error}=await db.from("tb_payloads").insert({
+  name,
+  payload,
+  is_active:true
+ });
+
  if(error){alert(error.message);return}
+
  document.getElementById("pname").value="";
  document.getElementById("pvalue").value="";
+
  alert("Configuration enregistrée.");
  await loadAll();
 }
 
 async function togglePayload(id,active){
- const {error}=await db.from("tb_payloads").update({is_active:!active}).eq("id",id);
+ const {error}=await db.from("tb_payloads")
+  .update({is_active:!active}).eq("id",id);
+
  if(error){alert(error.message);return}
  await loadAll();
 }
 
 async function deletePayload(id){
  if(!confirm("Supprimer cette configuration ?"))return;
+
  const {error}=await db.from("tb_payloads").delete().eq("id",id);
+
  if(error){alert(error.message);return}
  await loadAll();
 }
 
-function render(){
- document.getElementById("serverCount").textContent=servers.filter(x=>x.is_active).length;
- document.getElementById("clientCount").textContent=clients.length;
- document.getElementById("payloadCount").textContent=payloads.length;
-
- const options='<option value="">Aucun serveur</option>'+servers.filter(s=>s.is_active).map(s=>`<option value="${s.id}">${safe(s.name)}</option>`).join("");
- document.getElementById("cserver").innerHTML=options;
-
- document.getElementById("serverList").innerHTML=servers.map(s=>`
- <tr><td>${safe(s.name)}</td><td>${safe(s.protocol)}</td>
- <td>${safe(s.address||"-")}</td>
- <td class="${s.is_active?"status":"off"}">${s.is_active?"Actif":"Désactivé"}</td>
- <td><div class="actions">
- <button class="secondary" onclick="toggleServer('${s.id}',${s.is_active})">${s.is_active?"Désactiver":"Activer"}</button>
- <button class="danger" onclick="deleteServer('${s.id}')">Supprimer</button>
- </div></td></tr>`).join("");
-
- document.getElementById("dashboardServers").innerHTML=servers.map(s=>`
- <tr><td>${safe(s.name)}</td><td>${safe(s.protocol)}</td>
- <td>${safe(s.address||"-")}</td><td>${s.is_active?"Actif":"Désactivé"}</td></tr>`).join("");
-
- document.getElementById("clientList").innerHTML=clients.map(c=>`
- <tr><td>${safe(c.username)}</td>
- <td>${c.quota_gb===null?"Illimité":safe(c.quota_gb)+" Go"}</td>
- <td>${safe(c.expires_at||"-")}</td>
- <td class="${c.is_active?"status":"off"}">${c.is_active?"Actif":"Désactivé"}</td>
- <td><div class="actions">
- <button class="secondary" onclick="toggleClient('${c.id}',${c.is_active})">${c.is_active?"Désactiver":"Activer"}</button>
- <button class="danger" onclick="deleteClient('${c.id}')">Supprimer</button>
- </div></td></tr>`).join("");
-
- document.getElementById("dashboardClients").innerHTML=clients.map(c=>`
- <tr><td>${safe(c.username)}</td>
- <td>${c.quota_gb===null?"Illimité":safe(c.quota_gb)+" Go"}</td>
- <td>${safe(c.expires_at||"-")}</td><td>${c.is_active?"Actif":"Désactivé"}</td></tr>`).join("");
-
- document.getElementById("payloadList").innerHTML=payloads.map(p=>`
- <div class="notice"><b>${safe(p.name)}</b>
- <span class="${p.is_active?"status":"off"}">${p.is_active?"Actif":"Désactivé"}</span>
- <div class="actions" style="margin-top:8px">
- <button class="secondary" onclick="togglePayload('${p.id}',${p.is_active})">${p.is_active?"Désactiver":"Activer"}</button>
- <button class="danger" onclick="deletePayload('${p.id}')">Supprimer</button>
- </div></div>`).join("");
+function testServer(){
+ document.getElementById("testResult").textContent=
+ "Le test réel nécessite une API de test du fournisseur. Cette interface ne vérifie pas encore le tunnel VPN.";
 }
 
-db.auth.getSession().then(async ({data})=>{
+function render(){
+ document.getElementById("serverCount").textContent=
+  servers.filter(s=>s.is_active).length;
+
+ document.getElementById("clientCount").textContent=clients.length;
+
+ document.getElementById("payloadCount").textContent=payloads.length;
+
+ const total=clients.reduce((n,c)=>n+(Number(c.quota_gb)||0),0);
+
+ document.getElementById("totalQuota").textContent=total+" GB";
+
+ document.getElementById("mainExpiry").textContent=
+  servers.find(s=>s.expires_at)?.expires_at||"--";
+
+ const options='<option value="">Choisir un serveur</option>'+
+  servers.filter(s=>s.is_active).map(s=>
+   `<option value="${s.id}">${safe(s.name)}</option>`
+  ).join("");
+
+ document.getElementById("cserver").innerHTML=options;
+ document.getElementById("testSelect").innerHTML=options;
+
+ document.getElementById("serverList").innerHTML=servers.map(s=>`
+  <tr>
+   <td>${safe(s.name)}</td>
+   <td>${safe(s.protocol)}</td>
+   <td>${safe(s.proxy_address||"-")}</td>
+   <td>${safe(s.expires_at||"-")}</td>
+   <td class="${s.is_active?"status":"off"}">${s.is_active?"Actif":"Désactivé"}</td>
+   <td>
+    <div class="actions">
+     <button class="secondary" onclick="toggleServer('${s.id}',${s.is_active})">
+      ${s.is_active?"Désactiver":"Activer"}
+     </button>
+     <button class="danger" onclick="deleteServer('${s.id}')">Supprimer</button>
+    </div>
+   </td>
+  </tr>
+ `).join("");
+
+ document.getElementById("dashboardServers").innerHTML=servers.map(s=>`
+  <tr>
+   <td>${safe(s.name)}</td>
+   <td>${safe(s.protocol)}</td>
+   <td>${safe(s.address||"-")}</td>
+   <td>${safe(s.expires_at||"-")}</td>
+   <td>${s.is_active?"Actif":"Désactivé"}</td>
+  </tr>
+ `).join("");
+
+ document.getElementById("clientList").innerHTML=clients.map(c=>{
+  const used=(Number(c.used_bytes)||0)/1073741824;
+  const limit=c.quota_gb;
+
+  return `
+   <tr>
+    <td>${safe(c.username)}</td>
+    <td>${used.toFixed(2)} / ${limit===null?"Illimité":safe(limit)+" GB"}</td>
+    <td>${safe(c.expires_at||"-")}</td>
+    <td class="${c.is_active?"status":"off"}">${c.is_active?"Actif":"Désactivé"}</td>
+    <td>
+     <div class="actions">
+      <button class="secondary" onclick="toggleClient('${c.id}',${c.is_active})">
+       ${c.is_active?"Désactiver":"Activer"}
+      </button>
+      <button class="danger" onclick="deleteClient('${c.id}')">Supprimer</button>
+     </div>
+    </td>
+   </tr>
+  `;
+ }).join("");
+
+ document.getElementById("dashboardClients").innerHTML=clients.map(c=>`
+  <tr>
+   <td>${safe(c.username)}</td>
+   <td>${c.quota_gb===null?"Illimité":safe(c.quota_gb)+" GB"}</td>
+   <td>${safe(c.expires_at||"-")}</td>
+   <td>${c.is_active?"Actif":"Désactivé"}</td>
+  </tr>
+ `).join("");
+
+ document.getElementById("quotaDashboard").innerHTML=clients.map(c=>{
+  const used=(Number(c.used_bytes)||0)/1073741824;
+  const limit=c.quota_gb;
+  const percent=limit===null?0:
+   (Number(limit)>0?Math.min(100,used/Number(limit)*100):0);
+
+  return `
+   <div class="quota-row">
+    <div>${safe(c.username)} : ${used.toFixed(2)} GB / ${limit===null?"Illimité":safe(limit)+" GB"}</div>
+    <div class="bar"><div class="fill" style="width:${percent}%"></div></div>
+    <div class="small">${limit===null?"Sans limite":Math.round(percent)+"%"}</div>
+   </div>
+  `;
+ }).join("");
+
+ document.getElementById("payloadList").innerHTML=payloads.map(p=>`
+  <div class="notice">
+   <b>${safe(p.name)}</b>
+   <span class="${p.is_active?"status":"off"}">${p.is_active?"Actif":"Désactivé"}</span>
+   <div class="actions" style="margin-top:9px">
+    <button class="secondary" onclick="togglePayload('${p.id}',${p.is_active})">
+     ${p.is_active?"Désactiver":"Activer"}
+    </button>
+    <button class="danger" onclick="deletePayload('${p.id}')">Supprimer</button>
+   </div>
+  </div>
+ `).join("");
+}
+
+db.auth.getSession().then(async ({data,error})=>{
+ if(error)return;
+
  if(data.session){
-  const {data:admin}=await db.from("tb_admins").select("user_id")
-   .eq("user_id",data.session.user.id).maybeSingle();
-  if(admin)await startApp();
-  else await db.auth.signOut();
+  const {data:admin}=await db.from("tb_admins")
+   .select("user_id")
+   .eq("user_id",data.session.user.id)
+   .maybeSingle();
+
+  if(admin){
+   await startApp();
+  }else{
+   await db.auth.signOut();
+  }
  }
 });
 </script>
